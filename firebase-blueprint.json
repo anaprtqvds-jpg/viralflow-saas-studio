@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user usage data and plan information",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "videos_hoje": {
+          "type": "number"
+        },
+        "ultimo_reset": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "plano": {
+          "type": "string",
+          "enum": [
+            "starter",
+            "pro",
+            "ultra"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "videos_hoje",
+        "ultimo_reset",
+        "plano"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile document"
+    }
+  }
+}

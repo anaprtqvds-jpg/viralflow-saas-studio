@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.id is string &&
+             data.id.size() <= 128 &&
+             data.videos_hoje is number &&
+             data.ultimo_reset is string &&
+             data.plano in ['starter', 'pro', 'ultra'];
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && 
+                      isValidUser(request.resource.data) &&
+                      request.resource.data.id == userId &&
+                      request.resource.data.videos_hoje == 0;
+      allow update: if isOwner(userId) && 
+                      isValidUser(request.resource.data) &&
+                      request.resource.data.id == resource.data.id &&
+                      request.resource.data.plano == resource.data.plano &&
+                      (
+                        // Can only update quota and reset date
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['videos_hoje', 'ultimo_reset'])
+                      );
+    }
+
+    function existingContent() {
+      return resource.data;
+    }
+  }
+}
